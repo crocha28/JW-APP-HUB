@@ -149,20 +149,36 @@ export const dataService = {
     return store.assignments;
   },
 
-  submitReport: async (
-    report: Omit<FieldServiceReport, "id" | "submittedAt">,
+  upsertServiceReport: async (
+    report: Omit<FieldServiceReport, "id" | "submittedAt"> & { id?: string },
   ): Promise<FieldServiceReport[]> => {
+    const idx = store.reports.findIndex(
+      (r) =>
+        (report.id && r.id === report.id) ||
+        (r.month === report.month && r.publisherId === report.publisherId),
+    );
+    const previous = idx >= 0 ? store.reports[idx] : null;
     const entry: FieldServiceReport = {
       ...report,
-      id: uid(),
-      submittedAt: new Date().toISOString(),
+      id: previous?.id ?? report.id ?? uid(),
+      submittedAt: previous?.submittedAt ?? new Date().toISOString(),
     };
-    store.reports = [entry, ...store.reports.filter((r) => r.month !== report.month)];
+    if (idx >= 0) {
+      store.reports = store.reports.map((r, i) => (i === idx ? entry : r));
+    } else {
+      store.reports = [entry, ...store.reports];
+    }
     if (isSupabaseConfigured && supabase) {
       await supabase.from("reports").upsert(entry).then(() => undefined, () => undefined);
     }
     await delay(200);
     return store.reports;
+  },
+
+  submitReport: async (
+    report: Omit<FieldServiceReport, "id" | "submittedAt">,
+  ): Promise<FieldServiceReport[]> => {
+    return dataService.upsertServiceReport(report);
   },
 
   requestLiterature: async (

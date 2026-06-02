@@ -3,7 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { adminService } from "@/admin/adminService";
 import { useAsync } from "@/hooks/useAsync";
 import { Icon } from "@/components/Icon";
-import { Spinner } from "@/components/ui";
+import { FieldSelect, Spinner } from "@/components/ui";
 import { AdminPage, Badge, Modal, Panel } from "@/admin/ui";
 import {
   PRIVILEGE_LABEL,
@@ -191,11 +191,11 @@ export default function AdminPublishers() {
               className="field-input h-10 min-h-0 w-full pl-9 text-sm"
             />
           </div>
-          <select
+          <FieldSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as PublisherStatus | "")}
             aria-label="Filtrar por estado"
-            className="field-input h-10 min-h-0 w-full text-sm"
+            inputSize="sm"
           >
             <option value="">Todos os estados</option>
             {ALL_STATUSES.map((s) => (
@@ -203,12 +203,12 @@ export default function AdminPublishers() {
                 {STATUS_LABEL[s]}
               </option>
             ))}
-          </select>
-          <select
+          </FieldSelect>
+          <FieldSelect
             value={groupFilter}
             onChange={(e) => setGroupFilter(e.target.value)}
             aria-label="Filtrar por grupo"
-            className="field-input h-10 min-h-0 w-full text-sm"
+            inputSize="sm"
           >
             <option value="">Todos os grupos</option>
             {groups.map((g) => (
@@ -216,12 +216,12 @@ export default function AdminPublishers() {
                 {g}
               </option>
             ))}
-          </select>
-          <select
+          </FieldSelect>
+          <FieldSelect
             value={privilegeFilter}
             onChange={(e) => setPrivilegeFilter(e.target.value as Privilege | "")}
             aria-label="Filtrar por privilégio"
-            className="field-input h-10 min-h-0 w-full text-sm"
+            inputSize="sm"
           >
             <option value="">Todos os privilégios</option>
             {ALL_PRIVILEGES.map((p) => (
@@ -229,17 +229,17 @@ export default function AdminPublishers() {
                 {PRIVILEGE_LABEL[p]}
               </option>
             ))}
-          </select>
-          <select
+          </FieldSelect>
+          <FieldSelect
             value={genderFilter}
             onChange={(e) => setGenderFilter(e.target.value as "male" | "female" | "")}
             aria-label="Filtrar por sexo"
-            className="field-input h-10 min-h-0 w-full text-sm"
+            inputSize="sm"
           >
             <option value="">Todos</option>
             <option value="male">Masculino</option>
             <option value="female">Feminino</option>
-          </select>
+          </FieldSelect>
         </div>
         {hasFilters && (
           <button
@@ -528,18 +528,18 @@ function PublisherForm({
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label htmlFor="pf-status" className="field-label">Estado</label>
-          <select id="pf-status" value={status} onChange={(e) => setStatus(e.target.value as PublisherStatus)} className="field-input">
+          <FieldSelect id="pf-status" value={status} onChange={(e) => setStatus(e.target.value as PublisherStatus)}>
             {ALL_STATUSES.map((s) => (
               <option key={s} value={s}>{STATUS_LABEL[s]}</option>
             ))}
-          </select>
+          </FieldSelect>
         </div>
         <div>
           <label htmlFor="pf-gender" className="field-label">Sexo</label>
-          <select id="pf-gender" value={gender} onChange={(e) => setGender(e.target.value as "male" | "female")} className="field-input">
+          <FieldSelect id="pf-gender" value={gender} onChange={(e) => setGender(e.target.value as "male" | "female")}>
             <option value="male">Masculino</option>
             <option value="female">Feminino</option>
-          </select>
+          </FieldSelect>
         </div>
       </div>
 

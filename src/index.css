@@ -118,7 +118,47 @@
   }
 
   .field-input {
-    @apply min-h-[48px] w-full rounded-xl border border-border bg-surface px-4 text-base text-ink placeholder:text-muted focus:border-primary;
+    @apply min-h-[48px] w-full rounded-xl border border-border bg-surface px-4 text-base text-ink placeholder:text-muted;
+    @apply transition-[border-color,background-color,box-shadow] duration-150;
+    @apply hover:border-primary/45 hover:bg-surface-2;
+    @apply focus:border-primary focus:outline-none;
+  }
+
+  .field-input:disabled {
+    @apply cursor-not-allowed opacity-50 hover:border-border hover:bg-surface;
+  }
+
+  /* Select nativo com aparência alinhada ao design system */
+  .field-select-wrap {
+    @apply relative w-full;
+  }
+
+  .field-select {
+    @apply min-h-[48px] w-full cursor-pointer appearance-none rounded-xl border border-border bg-surface pl-4 pr-10 text-base text-ink;
+    @apply transition-[border-color,background-color,box-shadow] duration-150;
+    @apply hover:border-primary/45 hover:bg-surface-2;
+    @apply focus:border-primary focus:outline-none;
+  }
+
+  .field-select--sm {
+    @apply h-10 min-h-0 py-0 text-sm;
+  }
+
+  .field-select--xs {
+    @apply h-9 min-h-0 py-0 text-sm;
+  }
+
+  .field-select:disabled {
+    @apply cursor-not-allowed opacity-50 hover:border-border hover:bg-surface;
+  }
+
+  .field-select--warn {
+    @apply border-warning/50 bg-warning/5 hover:border-warning/60 hover:bg-warning/10;
+  }
+
+  .field-select option {
+    background-color: rgb(var(--c-surface));
+    color: rgb(var(--c-ink));
   }
 
   .chip {

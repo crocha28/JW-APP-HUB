@@ -5,6 +5,7 @@ import { Icon, type IconName } from "@/components/Icon";
 import { Chip, PageHeader, SectionTitle, Spinner } from "@/components/ui";
 import { mergeFieldServiceAssignment } from "@/lib/fieldServiceAssignments";
 import { capitalize, formatDate, relativeDay } from "@/lib/format";
+import { currentMonthKey } from "@/lib/serviceReports";
 
 const links: { to: string; label: string; desc: string; icon: IconName }[] = [
   {
@@ -29,14 +30,18 @@ const links: { to: string; label: string; desc: string; icon: IconName }[] = [
 
 export default function FieldService() {
   const { data, loading } = useAsync(async () => {
-    const [meetings, reports] = await Promise.all([
+    const [meetings, reports, user] = await Promise.all([
       dataService.getFieldServiceMeetings(),
       dataService.getReports(),
+      dataService.getCurrentUser(),
     ]);
-    return { meetings, reports };
+    return { meetings, reports, user };
   });
 
-  const lastReport = data?.reports[0];
+  const month = currentMonthKey();
+  const myReport = data?.reports.find(
+    (r) => r.publisherId === data.user.id && r.month === month,
+  );
 
   return (
     <div>
@@ -48,7 +53,7 @@ export default function FieldService() {
 
       <div
         className={`card flex items-center gap-3 p-4 ${
-          lastReport ? "" : "border-warning/40 bg-warning/10"
+          myReport ? "" : "border-warning/40 bg-warning/10"
         }`}
       >
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary">
@@ -57,13 +62,13 @@ export default function FieldService() {
         <div className="flex-1">
           <p className="font-semibold text-ink">Relatório mensal</p>
           <p className="text-sm text-muted">
-            {lastReport
-              ? `Último: ${lastReport.monthLabel}`
+            {myReport
+              ? `Submetido: ${myReport.monthLabel}`
               : "Ainda não submetido este mês"}
           </p>
         </div>
         <Link to="/servico/relatorio" className="btn-primary px-4">
-          {lastReport ? "Atualizar" : "Submeter"}
+          {myReport ? "Atualizar" : "Submeter"}
         </Link>
       </div>
 

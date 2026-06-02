@@ -58,6 +58,10 @@ export interface FieldServiceMeeting {
 
 export interface FieldServiceReport {
   id: string;
+  publisherId: string;
+  publisherName: string;
+  /** Nome do grupo de serviço no momento da submissão */
+  group: string;
   monthLabel: string; // ex.: "Junho 2026"
   month: string; // YYYY-MM
   hours?: number; // só pioneiros/auxiliares

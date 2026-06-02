@@ -1,5 +1,45 @@
-import type { ReactNode } from "react";
+import type { ReactNode, SelectHTMLAttributes } from "react";
 import { Icon, type IconName } from "./Icon";
+
+export function FieldSelect({
+  className = "",
+  inputSize = "md",
+  warn = false,
+  children,
+  ...props
+}: SelectHTMLAttributes<HTMLSelectElement> & {
+  inputSize?: "xs" | "sm" | "md";
+  warn?: boolean;
+}) {
+  const sizeClass =
+    inputSize === "xs"
+      ? "field-select--xs"
+      : inputSize === "sm"
+        ? "field-select--sm"
+        : "";
+  const classes = [
+    "field-select",
+    sizeClass,
+    warn ? "field-select--warn" : "",
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  return (
+    <div className="field-select-wrap">
+      <select {...props} className={classes}>
+        {children}
+      </select>
+      <span
+        className="pointer-events-none absolute inset-y-0 right-0 flex w-10 items-center justify-center text-muted"
+        aria-hidden
+      >
+        <Icon name="chevron" className="h-4 w-4 rotate-90" />
+      </span>
+    </div>
+  );
+}
 
 export function PageHeader({
   title,

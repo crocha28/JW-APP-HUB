@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Icon } from "@/components/Icon";
-import { ErrorNote } from "@/components/ui";
+import { ErrorNote, FieldSelect } from "@/components/ui";
 import { WEEKDAYS, weekdayLabel } from "@/lib/congregation";
 
 function Shell({ children }: { children: ReactNode }) {
@@ -297,16 +297,16 @@ function CreateWizard({ onBack, onCreated }: { onBack: () => void; onCreated: ()
                   )}
                 </div>
                 <div className="grid grid-cols-2 gap-2">
-                  <select
+                  <FieldSelect
                     value={o.weekday}
                     onChange={(e) => updateOuting(i, { weekday: Number(e.target.value) })}
                     aria-label="Dia da semana"
-                    className="field-input h-10 min-h-0 text-sm"
+                    inputSize="sm"
                   >
                     {WEEKDAYS.map((d, idx) => (
                       <option key={idx} value={idx}>{d}</option>
                     ))}
-                  </select>
+                  </FieldSelect>
                   <input
                     type="time"
                     value={o.time}
@@ -360,16 +360,15 @@ function ScheduleRow({
       <span className="field-label">{label}</span>
       <p className="-mt-1 mb-1.5 text-xs text-muted">{hint}</p>
       <div className="grid grid-cols-2 gap-2">
-        <select
+        <FieldSelect
           value={value.weekday}
           onChange={(e) => onChange({ ...value, weekday: Number(e.target.value) })}
           aria-label={`Dia — ${label}`}
-          className="field-input"
         >
           {WEEKDAYS.map((d, idx) => (
             <option key={idx} value={idx}>{d}</option>
           ))}
-        </select>
+        </FieldSelect>
         <input
           type="time"
           value={value.time}

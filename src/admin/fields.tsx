@@ -1,3 +1,5 @@
+import { FieldSelect } from "@/components/ui";
+
 export const MATERIAL_SOURCES = [
   "Apostila — lição da semana",
   "Revista — estudo de A Sentinela",
@@ -31,12 +33,13 @@ export function PersonSelect({
       >
         {label}
       </span>
-      <select
+      <FieldSelect
         value={value}
         disabled={loading}
         onChange={(e) => onChange(e.target.value)}
         onClick={(e) => e.stopPropagation()}
-        className={`field-input h-9 min-h-0 w-full py-0 text-sm ${!value ? "border-warning/50 bg-warning/5" : ""}`}
+        inputSize="xs"
+        warn={!value}
       >
         <option value="">{loading ? "A carregar…" : "— Por designar —"}</option>
         {options.map((name) => (
@@ -44,7 +47,7 @@ export function PersonSelect({
             {name}
           </option>
         ))}
-      </select>
+      </FieldSelect>
     </label>
   );
 }
@@ -69,14 +72,15 @@ export function MaterialSourceField({
         <span className="mb-1 block font-medium uppercase tracking-wide text-muted">
           Fonte de matéria
         </span>
-        <select
+        <FieldSelect
           value={preset}
           onChange={(e) => {
             const v = e.target.value;
             onChange(v === "Outro" ? custom : v);
           }}
           onClick={(e) => e.stopPropagation()}
-          className={`field-input h-9 min-h-0 w-full py-0 text-sm ${!value ? "border-warning/50 bg-warning/5" : ""}`}
+          inputSize="xs"
+          warn={!value}
         >
           <option value="">— Por definir —</option>
           {MATERIAL_SOURCES.map((s) => (
@@ -84,7 +88,7 @@ export function MaterialSourceField({
               {s}
             </option>
           ))}
-        </select>
+        </FieldSelect>
       </label>
       {preset === "Outro" && (
         <label className="block w-full min-w-[10rem] flex-1 text-xs sm:w-48">

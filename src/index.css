@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* Tema claro — limpo e arejado ao estilo JW Library, em azul */
+    --c-bg: 244 247 251; /* #F4F7FB */
+    --c-surface: 255 255 255;
+    --c-surface-2: 233 239 247; /* #E9EFF7 */
+    --c-border: 215 224 238; /* #D7E0EE */
+    --c-ink: 24 34 47; /* #18222F */
+    --c-muted: 90 107 131; /* #5A6B83 */
+    --c-primary: 44 95 179; /* #2C5FB3 azul JW */
+    --c-primary-soft: 225 236 251; /* #E1ECFB */
+    --c-primary-ink: 255 255 255;
+    --c-accent: 30 136 229; /* #1E88E5 azul vivo */
+    --c-accent-soft: 220 235 251; /* #DCEBFB */
+    --c-success: 46 125 87;
+    --c-warning: 181 119 26;
+    --c-danger: 192 57 43;
+
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+    --safe-top: env(safe-area-inset-top, 0px);
+  }
+
+  .dark {
+    /* Tema escuro — azul-noite profundo */
+    --c-bg: 14 22 38; /* #0E1626 */
+    --c-surface: 22 34 58; /* #16223A */
+    --c-surface-2: 31 46 74; /* #1F2E4A */
+    --c-border: 44 62 94; /* #2C3E5E */
+    --c-ink: 231 236 245; /* #E7ECF5 */
+    --c-muted: 147 163 190; /* #93A3BE */
+    --c-primary: 111 163 240; /* #6FA3F0 azul claro */
+    --c-primary-soft: 27 45 79; /* #1B2D4F */
+    --c-primary-ink: 10 19 34; /* #0A1322 */
+    --c-accent: 90 167 255; /* #5AA7FF */
+    --c-accent-soft: 22 41 74; /* #16294A */
+    --c-success: 95 195 148;
+    --c-warning: 224 176 96;
+    --c-danger: 232 120 110;
+  }
+
+  * {
+    border-color: rgb(var(--c-border));
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: rgb(var(--c-bg));
+    color: rgb(var(--c-ink));
+    font-family: theme("fontFamily.sans");
+    font-size: 16px;
+    line-height: 1.55;
+    overscroll-behavior-y: none;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: theme("fontFamily.display");
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  /* Foco visível e consistente para acessibilidade por teclado */
+  :focus-visible {
+    outline: 3px solid rgb(var(--c-accent));
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  /* Alvo de toque mínimo confortável (WCAG 2.5.5) */
+  button,
+  [role="button"],
+  a {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: rgb(var(--c-accent) / 0.25);
+  }
+}
+
+@layer components {
+  .container-app {
+    @apply mx-auto w-full max-w-md px-4;
+  }
+
+  .card {
+    @apply rounded-2xl border border-border bg-surface shadow-card;
+  }
+
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-base font-semibold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-primary text-[rgb(var(--c-primary-ink))] hover:brightness-110;
+  }
+
+  .btn-ghost {
+    @apply btn border border-border bg-surface text-ink hover:bg-surface-2;
+  }
+
+  .btn-accent {
+    @apply btn bg-accent text-white hover:brightness-110;
+  }
+
+  .field-label {
+    @apply mb-1.5 block text-sm font-semibold text-ink;
+  }
+
+  .field-input {
+    @apply min-h-[48px] w-full rounded-xl border border-border bg-surface px-4 text-base text-ink placeholder:text-muted focus:border-primary;
+  }
+
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-xs font-semibold;
+  }
+
+  .pill-tab {
+    @apply inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-md px-4 text-sm font-semibold transition;
+  }
+}
+
+@layer utilities {
+  .pt-safe {
+    padding-top: calc(var(--safe-top) + 0.5rem);
+  }
+  .pb-safe {
+    padding-bottom: calc(var(--safe-bottom) + 0.5rem);
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Respeitar preferência de movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

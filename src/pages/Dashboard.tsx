@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Icon, type IconName } from "@/components/Icon";
 import { Chip, SectionTitle, Spinner } from "@/components/ui";
 import { capitalize, formatDate, relativeDay } from "@/lib/format";
@@ -26,6 +27,7 @@ export default function Dashboard() {
   const rawFirst = (user?.name ?? "").split(" ")[0] || "irmão";
   const firstName = capitalize(rawFirst);
 
+  const workspaceRevision = useWorkspaceRevision();
   const { data, loading } = useAsync(async () => {
     const [assignments, duties, board, events] = await Promise.all([
       dataService.getAssignments(),
@@ -34,7 +36,7 @@ export default function Dashboard() {
       dataService.getEvents(),
     ]);
     return { assignments, duties, board, events };
-  });
+  }, [workspaceRevision]);
 
   const nextAssignment = data?.assignments
     .slice()

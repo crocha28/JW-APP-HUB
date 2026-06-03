@@ -62,6 +62,21 @@ export interface AdminDocument {
   uploadedAt: string;
 }
 
+/** Discurso público (ficheiro PDF ou documento para a congregação). */
+export interface PublicDiscourse {
+  id: string;
+  /** Número oficial do discurso (ex.: 54). */
+  number: number;
+  title: string;
+  fileName?: string;
+  fileSize?: number;
+  mimeType?: string;
+  /** Data URL ou base64 do ficheiro (modo demonstração, armazenamento local). */
+  fileData?: string;
+  uploadedAt?: string;
+  notes?: string;
+}
+
 export interface DashboardStats {
   totalPublishers: number;
   activePublishers: number;

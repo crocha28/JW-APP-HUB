@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { dataService } from "@/lib/dataService";
 import { adminService } from "@/admin/adminService";
+import { useWol } from "@/context/WolContext";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Spinner } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { AdminEmpty, AdminPage, Badge, Modal, Panel } from "@/admin/ui";
@@ -19,7 +21,9 @@ import {
 import type { Meeting } from "@/lib/types";
 
 export default function AdminMeetings() {
-  const { data, loading } = useAsync(() => dataService.getMeetings());
+  const { ready: wolReady, loading: wolLoading } = useWol();
+  const workspaceRevision = useWorkspaceRevision();
+  const { data, loading } = useAsync(() => dataService.getMeetings(), [wolReady, workspaceRevision]);
   const [selected, setSelected] = useState<Meeting | null>(null);
   const [cursor, setCursor] = useState(() => weekStartMonday(new Date().toISOString()));
 
@@ -29,7 +33,14 @@ export default function AdminMeetings() {
   const weekend = inWeek.filter((m) => m.type === "fim_de_semana").sort(byDate);
 
   return (
-    <AdminPage title="Reuniões" subtitle="Programa de meio de semana e fim de semana.">
+    <AdminPage
+      title="Reuniões"
+      subtitle={
+        wolLoading
+          ? "A carregar matérias da Biblioteca Online (WOL)…"
+          : "Programa de meio de semana e fim de semana — matérias da WOL."
+      }
+    >
       {loading ? (
         <Spinner />
       ) : (
@@ -135,7 +146,12 @@ function MeetingsSection({
                     aria-label={`Ver programação de ${m.theme}`}
                     className="cursor-pointer border-t border-border hover:bg-surface-2 focus:bg-surface-2"
                   >
-                    <td className="px-4 py-2.5 font-semibold text-ink">{m.theme}</td>
+                    <td className="px-4 py-2.5">
+                      <p className="font-semibold text-ink">{m.theme}</p>
+                      {m.type === "fim_de_semana" && m.watchtowerStudy && m.watchtowerStudy !== m.theme && (
+                        <p className="mt-0.5 text-xs text-muted">Sentinela: {m.watchtowerStudy}</p>
+                      )}
+                    </td>
                     <td className="px-4 py-2.5 text-muted">{capitalize(formatDate(m.date))}</td>
                     <td className="px-4 py-2.5 text-muted">{m.time}</td>
                     <td className="px-4 py-2.5 text-ink">{m.chairman ?? m.speaker ?? "—"}</td>
@@ -219,6 +235,16 @@ function MeetingProgram({ meeting }: { meeting: Meeting }) {
         <Badge tone={complete ? "success" : "warning"}>
           {complete ? "Programa completo" : `${filled} de ${total} designados`}
         </Badge>
+        {meeting.wolUrl && (
+          <a
+            href={meeting.wolUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ml-auto text-xs font-semibold text-primary hover:underline"
+          >
+            Ver na WOL
+          </a>
+        )}
       </div>
 
       {sections.map((section) => (

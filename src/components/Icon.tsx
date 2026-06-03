@@ -46,7 +46,8 @@ type IconName =
   | "list"
   | "arrow-right"
   | "scroll"
-  | "building";
+  | "building"
+  | "upload";
 
 const paths: Record<IconName, string> = {
   home: "M3 10.5 12 3l9 7.5M5 9.5V21h5v-6h4v6h5V9.5",
@@ -97,6 +98,7 @@ const paths: Record<IconName, string> = {
   scroll: "M8 3h9a1 1 0 0 1 1 1v13a3 3 0 0 0 3 3H7a3 3 0 0 1-3-3V6a3 3 0 0 1 4-3Zm0 0a3 3 0 0 1 3 3v1M8 8h6M8 12h6",
   building: "M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h.01M8 12h.01M8 16h.01M11 8h.01M11 12h.01M11 16h.01",
   sparkles: "M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8L12 3Zm6 9 .9 2.1L21 15l-2.1.9L18 18l-.9-2.1L15 15l2.1-.9L18 12ZM6 14l.7 1.6L8 16.3l-1.3.6L6 18.5l-.7-1.6L4 16.3l1.3-.7L6 14Z",
+  upload: "M12 16V4m0 0 4 4m-4-4-4 4M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2",
 };
 
 interface IconProps {

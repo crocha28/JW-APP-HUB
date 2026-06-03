@@ -103,3 +103,38 @@ export function createWorkspace(input: CreateWorkspaceInput): Workspace {
 export function clearWorkspace(): void {
   localStorage.removeItem(KEY);
 }
+
+export type UpdateWorkspaceScheduleInput = {
+  midweek: MeetingSchedule;
+  weekend: MeetingSchedule;
+  outings: Array<{ id?: string; weekday: number; time: string; location: string }>;
+};
+
+export const WORKSPACE_UPDATED_EVENT = "jw-app:workspace-updated";
+
+/** Atualiza horários de reuniões e saídas; dispara evento para recarregar ecrãs dependentes. */
+export function updateWorkspaceSchedule(input: UpdateWorkspaceScheduleInput): Workspace {
+  const current = getWorkspace();
+  if (!current) throw new Error("Não existe workspace configurado.");
+
+  const outings: FieldServiceOuting[] = input.outings
+    .filter((o) => o.location.trim())
+    .map((o, i) => ({
+      id: o.id?.trim() || current.outings[i]?.id || randomChars(6),
+      weekday: o.weekday,
+      time: o.time,
+      location: o.location.trim(),
+    }));
+
+  const ws: Workspace = {
+    ...current,
+    midweek: input.midweek,
+    weekend: input.weekend,
+    outings,
+  };
+  saveWorkspace(ws);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(WORKSPACE_UPDATED_EVENT));
+  }
+  return ws;
+}

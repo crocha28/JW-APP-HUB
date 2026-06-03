@@ -6,6 +6,13 @@ import {
   generateFieldService,
   generateMeetings,
 } from "./schedule";
+import { ensureWolMaterialsLoaded, enrichMeetingsWithWol } from "./wol";
+import {
+  loadTerritories,
+  saveTerritories,
+  seedTerritoriesIfEmpty,
+  territoryPhotoToDataUrl,
+} from "./territoriesStorage";
 import type {
   Assignment,
   AwayPeriod,
@@ -54,7 +61,7 @@ const store: Store = {
   duties: [...mock.duties],
   events: [...mock.events],
   board: [...mock.board],
-  territories: [...mock.territories],
+  territories: seedTerritoriesIfEmpty(mock.territories),
   literature: [...mock.literature],
   awayPeriods: [...mock.awayPeriods],
   serviceGroups: [...mock.serviceGroups],
@@ -63,6 +70,19 @@ const store: Store = {
 
 const delay = (ms = 120) => new Promise((r) => setTimeout(r, ms));
 const uid = () => Math.random().toString(36).slice(2, 10);
+
+function sortTerritories(list: Territory[]): Territory[] {
+  return [...list].sort((a, b) => a.code.localeCompare(b.code, "pt"));
+}
+
+function persistTerritories() {
+  saveTerritories(store.territories);
+}
+
+function syncTerritoriesFromStorage() {
+  const stored = loadTerritories();
+  if (stored.length > 0) store.territories = stored;
+}
 
 async function read<K extends keyof Store>(key: K): Promise<Store[K]> {
   if (isSupabaseConfigured && supabase) {
@@ -88,12 +108,16 @@ export const dataService = {
     return read("assignments");
   },
   getMeetings: async (): Promise<Meeting[]> => {
+    void ensureWolMaterialsLoaded();
     const ws = getWorkspace();
+    let meetings: Meeting[];
     if (!isSupabaseConfigured && ws) {
       await delay();
-      return generateMeetings(ws);
+      meetings = generateMeetings(ws);
+    } else {
+      meetings = await read("meetings");
     }
-    return read("meetings");
+    return enrichMeetingsWithWol(meetings);
   },
   getFieldServiceMeetings: async (): Promise<FieldServiceMeeting[]> => {
     const ws = getWorkspace();
@@ -107,7 +131,19 @@ export const dataService = {
   getDuties: () => read("duties"),
   getEvents: () => read("events"),
   getBoard: () => read("board"),
-  getTerritories: () => read("territories"),
+  getTerritories: async (): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    if (isSupabaseConfigured && supabase) {
+      const { data, error } = await supabase.from("territories").select("*");
+      if (!error && data?.length) {
+        store.territories = sortTerritories(data as Territory[]);
+        persistTerritories();
+        return store.territories;
+      }
+    }
+    await delay();
+    return sortTerritories(store.territories);
+  },
   getLiterature: () => read("literature"),
   getAwayPeriods: () => read("awayPeriods"),
   getServiceGroups: () => read("serviceGroups"),
@@ -212,10 +248,154 @@ export const dataService = {
     return store.awayPeriods;
   },
 
-  returnTerritory: async (id: string): Promise<Territory[]> => {
-    store.territories = store.territories.map((t) =>
-      t.id === id ? { ...t, status: "concluido" } : t,
+  createTerritory: async (
+    data: Pick<Territory, "code" | "name"> & Partial<Pick<Territory, "notes" | "mapUrl">>,
+  ): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    const code = data.code.trim().toUpperCase();
+    const name = data.name.trim();
+    if (!code || !name) throw new Error("Código e nome são obrigatórios.");
+    if (store.territories.some((t) => t.code.toUpperCase() === code)) {
+      throw new Error(`Já existe um território com o código ${code}.`);
+    }
+    const entry: Territory = {
+      id: uid(),
+      code,
+      name,
+      status: "disponivel",
+      createdAt: new Date().toISOString(),
+      notes: data.notes?.trim() || undefined,
+      mapUrl: data.mapUrl?.trim() || undefined,
+    };
+    store.territories = sortTerritories([...store.territories, entry]);
+    persistTerritories();
+    await delay(150);
+    return store.territories;
+  },
+
+  updateTerritory: async (
+    id: string,
+    data: Partial<Pick<Territory, "code" | "name" | "notes" | "mapUrl">>,
+  ): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    const current = store.territories.find((t) => t.id === id);
+    if (!current) throw new Error("Território não encontrado.");
+    const code = data.code !== undefined ? data.code.trim().toUpperCase() : current.code;
+    const name = data.name !== undefined ? data.name.trim() : current.name;
+    if (!code || !name) throw new Error("Código e nome são obrigatórios.");
+    if (
+      store.territories.some((t) => t.id !== id && t.code.toUpperCase() === code)
+    ) {
+      throw new Error(`Já existe um território com o código ${code}.`);
+    }
+    store.territories = sortTerritories(
+      store.territories.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              code,
+              name,
+              notes: data.notes !== undefined ? data.notes.trim() || undefined : t.notes,
+              mapUrl: data.mapUrl !== undefined ? data.mapUrl.trim() || undefined : t.mapUrl,
+            }
+          : t,
+      ),
     );
+    persistTerritories();
+    await delay(120);
+    return store.territories;
+  },
+
+  uploadTerritoryPhoto: async (id: string, file: File): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    const current = store.territories.find((t) => t.id === id);
+    if (!current) throw new Error("Território não encontrado.");
+    const photoData = await territoryPhotoToDataUrl(file);
+    store.territories = sortTerritories(
+      store.territories.map((t) =>
+        t.id === id
+          ? { ...t, photoData, photoFileName: file.name }
+          : t,
+      ),
+    );
+    persistTerritories();
+    await delay(200);
+    return store.territories;
+  },
+
+  removeTerritoryPhoto: async (id: string): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    store.territories = sortTerritories(
+      store.territories.map((t) =>
+        t.id === id
+          ? { ...t, photoData: undefined, photoFileName: undefined }
+          : t,
+      ),
+    );
+    persistTerritories();
+    await delay(80);
+    return store.territories;
+  },
+
+  deleteTerritory: async (id: string): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    const current = store.territories.find((t) => t.id === id);
+    if (!current) throw new Error("Território não encontrado.");
+    if (current.status !== "disponivel") {
+      throw new Error("Só é possível eliminar territórios disponíveis (sem atribuição ativa).");
+    }
+    store.territories = store.territories.filter((t) => t.id !== id);
+    persistTerritories();
+    await delay(80);
+    return store.territories;
+  },
+
+  assignTerritory: async (
+    id: string,
+    data: { assignedTo: string; dueAt?: string },
+  ): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    const current = store.territories.find((t) => t.id === id);
+    if (!current) throw new Error("Território não encontrado.");
+    if (current.status !== "disponivel") {
+      throw new Error("Este território já está atribuído.");
+    }
+    const assignedTo = data.assignedTo.trim();
+    if (!assignedTo) throw new Error("Indica a quem atribuir o território.");
+    store.territories = sortTerritories(
+      store.territories.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              status: "ativo",
+              assignedTo,
+              assignedAt: new Date().toISOString(),
+              dueAt: data.dueAt,
+            }
+          : t,
+      ),
+    );
+    persistTerritories();
+    await delay(150);
+    return store.territories;
+  },
+
+  returnTerritory: async (id: string): Promise<Territory[]> => {
+    syncTerritoriesFromStorage();
+    store.territories = sortTerritories(
+      store.territories.map((t) =>
+        t.id === id
+          ? {
+              ...t,
+              status: "disponivel",
+              assignedAt: undefined,
+              assignedTo: undefined,
+              dueAt: undefined,
+            }
+          : t,
+      ),
+    );
+    persistTerritories();
     await delay(150);
     return store.territories;
   },

@@ -1,11 +1,13 @@
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Icon } from "@/components/Icon";
 import { Chip, EmptyState, PageHeader, Spinner } from "@/components/ui";
 import { capitalize, formatDate } from "@/lib/format";
 
 export default function Schedules() {
-  const { data, loading } = useAsync(() => dataService.getMeetings());
+  const workspaceRevision = useWorkspaceRevision();
+  const { data, loading } = useAsync(() => dataService.getMeetings(), [workspaceRevision]);
 
   const sorted = (data ?? [])
     .slice()

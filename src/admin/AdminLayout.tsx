@@ -16,20 +16,28 @@ const groups: { label: string; items: NavItem[] }[] = [
     items: [
       { to: "/admin", label: "Painel", icon: "dashboard" },
       { to: "/admin/publicadores", label: "Publicadores", icon: "group" },
-      { to: "/admin/reunioes", label: "Reuniões", icon: "calendar" },
-      { to: "/admin/designacoes", label: "Designações", icon: "list" },
-      { to: "/admin/saidas", label: "Saídas ao Campo", icon: "service" },
     ],
   },
   {
-    label: "Organizar",
+    label: "Nossas reuniões",
     items: [
+      { to: "/admin/reunioes", label: "Reuniões", icon: "calendar" },
+      { to: "/admin/designacoes", label: "Designações", icon: "list" },
       { to: "/admin/tarefas", label: "Tarefas", icon: "duty" },
-      { to: "/admin/eventos", label: "Eventos", icon: "event" },
+    ],
+  },
+  {
+    label: "Pregação",
+    items: [
+      { to: "/admin/saidas", label: "Saídas ao Campo", icon: "service" },
       { to: "/admin/territorios", label: "Territórios", icon: "territory" },
       { to: "/admin/grupos", label: "Grupos de Serviço", icon: "group" },
       { to: "/admin/testemunho", label: "Testemunho Público", icon: "pin" },
     ],
+  },
+  {
+    label: "Organizar",
+    items: [{ to: "/admin/eventos", label: "Eventos", icon: "event" }],
   },
   {
     label: "Relatórios e Ficheiros",
@@ -38,6 +46,7 @@ const groups: { label: string; items: NavItem[] }[] = [
       { to: "/admin/ausencias", label: "Períodos de Ausência", icon: "away" },
       { to: "/admin/publicacoes", label: "Publicações", icon: "literature" },
       { to: "/admin/documentos", label: "Documentos", icon: "doc" },
+      { to: "/admin/discursos", label: "Discursos", icon: "speaker" },
     ],
   },
   {

@@ -42,6 +42,12 @@ export interface Meeting {
   chairman?: string;
   speaker?: string;
   congregation?: string;
+  /** Leitura semanal (WOL / manual de atividades). */
+  weeklyBibleReading?: string;
+  /** Título do estudo de A Sentinela (WOL). */
+  watchtowerStudy?: string;
+  /** Ligação à semana na Biblioteca Online. */
+  wolUrl?: string;
 }
 
 export interface FieldServiceMeeting {
@@ -126,16 +132,22 @@ export interface BoardItem {
   fileName?: string;
 }
 
-export type TerritoryStatus = "ativo" | "por_devolver" | "concluido";
+export type TerritoryStatus = "disponivel" | "ativo" | "por_devolver" | "concluido";
 
 export interface Territory {
   id: string;
   code: string;
   name: string;
   status: TerritoryStatus;
-  assignedAt: string;
+  createdAt: string;
+  assignedAt?: string;
+  assignedTo?: string;
   dueAt?: string;
   mapUrl?: string;
+  notes?: string;
+  /** Imagem do mapa (data URL), guardada em modo demonstração. */
+  photoData?: string;
+  photoFileName?: string;
 }
 
 export type LiteratureStatus = "pedido" | "preparado" | "entregue";

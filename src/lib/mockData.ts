@@ -277,7 +277,9 @@ export const territories: Territory[] = [
     code: "T-014",
     name: "Bairro da Estrela",
     status: "ativo",
+    createdAt: inDays(-400),
     assignedAt: inDays(-30),
+    assignedTo: "João Pereira",
     dueAt: inDays(30),
   },
   {
@@ -285,8 +287,24 @@ export const territories: Territory[] = [
     code: "T-021",
     name: "Avenida Central",
     status: "por_devolver",
+    createdAt: inDays(-400),
     assignedAt: inDays(-120),
+    assignedTo: "Maria Silva",
     dueAt: inDays(-5),
+  },
+  {
+    id: "t3",
+    code: "T-008",
+    name: "Zona do Parque",
+    status: "disponivel",
+    createdAt: inDays(-60),
+  },
+  {
+    id: "t4",
+    code: "T-033",
+    name: "Rua das Flores",
+    status: "disponivel",
+    createdAt: inDays(-60),
   },
 ];
 

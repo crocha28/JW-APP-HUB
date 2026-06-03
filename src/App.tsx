@@ -37,6 +37,7 @@ import AdminReports from "./admin/pages/AdminReports";
 import AdminAway from "./admin/pages/AdminAway";
 import AdminLiterature from "./admin/pages/AdminLiterature";
 import AdminDocuments from "./admin/pages/AdminDocuments";
+import AdminDiscourses from "./admin/pages/AdminDiscourses";
 import AdminAnnouncements from "./admin/pages/AdminAnnouncements";
 import AdminAudit from "./admin/pages/AdminAudit";
 import AdminDelegates from "./admin/pages/AdminDelegates";
@@ -103,6 +104,7 @@ export default function App() {
         <Route path="/admin/ausencias" element={<AdminAway />} />
         <Route path="/admin/publicacoes" element={<AdminLiterature />} />
         <Route path="/admin/documentos" element={<AdminDocuments />} />
+        <Route path="/admin/discursos" element={<AdminDiscourses />} />
         <Route path="/admin/anuncios" element={<AdminAnnouncements />} />
         <Route path="/admin/auditoria" element={<AdminAudit />} />
         <Route path="/admin/delegacoes" element={<AdminDelegates />} />

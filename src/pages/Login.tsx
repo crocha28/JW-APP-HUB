@@ -2,8 +2,11 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { Icon } from "@/components/Icon";
-import { ErrorNote, FieldSelect } from "@/components/ui";
-import { WEEKDAYS, weekdayLabel } from "@/lib/congregation";
+import { ErrorNote } from "@/components/ui";
+import { ScheduleRow } from "@/components/schedule/ScheduleRow";
+import { OutingsEditor } from "@/components/schedule/OutingsEditor";
+import { DEFAULT_OUTING } from "@/components/schedule/constants";
+import { weekdayLabel } from "@/lib/congregation";
 
 function Shell({ children }: { children: ReactNode }) {
   return (
@@ -150,8 +153,6 @@ function SignInWithCodes() {
   );
 }
 
-const DEFAULT_OUTING = { weekday: 6, time: "09:30", location: "Salão do Reino" };
-
 function CreateWizard({ onBack, onCreated }: { onBack: () => void; onCreated: () => void }) {
   const { createWorkspace } = useAuth();
   const [step, setStep] = useState(1);
@@ -167,10 +168,6 @@ function CreateWizard({ onBack, onCreated }: { onBack: () => void; onCreated: ()
   function fillExample() {
     setName("Congregação Centro — Lisboa");
     setAdminName("Maria Administradora");
-  }
-
-  function updateOuting(i: number, patch: Partial<(typeof outings)[number]>) {
-    setOutings((prev) => prev.map((o, idx) => (idx === i ? { ...o, ...patch } : o)));
   }
 
   async function handleCreate() {
@@ -278,61 +275,7 @@ function CreateWizard({ onBack, onCreated }: { onBack: () => void; onCreated: ()
             <p className="text-sm text-muted">Define os horários habituais para o serviço de campo.</p>
           </div>
 
-          <div className="space-y-3">
-            {outings.map((o, i) => (
-              <div key={i} className="rounded-xl border border-border bg-surface-2/50 p-3">
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-muted">
-                    Saída {i + 1}
-                  </span>
-                  {outings.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => setOutings((prev) => prev.filter((_, idx) => idx !== i))}
-                      aria-label="Remover saída"
-                      className="grid h-7 w-7 place-items-center rounded text-muted hover:bg-danger/10 hover:text-danger"
-                    >
-                      <Icon name="trash" className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <FieldSelect
-                    value={o.weekday}
-                    onChange={(e) => updateOuting(i, { weekday: Number(e.target.value) })}
-                    aria-label="Dia da semana"
-                    inputSize="sm"
-                  >
-                    {WEEKDAYS.map((d, idx) => (
-                      <option key={idx} value={idx}>{d}</option>
-                    ))}
-                  </FieldSelect>
-                  <input
-                    type="time"
-                    value={o.time}
-                    onChange={(e) => updateOuting(i, { time: e.target.value })}
-                    aria-label="Hora"
-                    className="field-input h-10 min-h-0 text-sm"
-                  />
-                </div>
-                <input
-                  value={o.location}
-                  onChange={(e) => updateOuting(i, { location: e.target.value })}
-                  placeholder="Local (ex.: Salão do Reino)"
-                  aria-label="Local"
-                  className="field-input mt-2 h-10 min-h-0 text-sm"
-                />
-              </div>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => setOutings((prev) => [...prev, { ...DEFAULT_OUTING, location: "" }])}
-            className="btn-ghost w-full text-sm"
-          >
-            <Icon name="plus" className="h-4 w-4 text-primary" /> Adicionar saída
-          </button>
+          <OutingsEditor value={outings} onChange={setOutings} />
 
           <button onClick={handleCreate} disabled={submitting} className="btn-primary w-full">
             {submitting ? "A criar…" : "Criar workspace"}
@@ -340,43 +283,6 @@ function CreateWizard({ onBack, onCreated }: { onBack: () => void; onCreated: ()
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-function ScheduleRow({
-  label,
-  hint,
-  value,
-  onChange,
-}: {
-  label: string;
-  hint: string;
-  value: { weekday: number; time: string };
-  onChange: (v: { weekday: number; time: string }) => void;
-}) {
-  return (
-    <div>
-      <span className="field-label">{label}</span>
-      <p className="-mt-1 mb-1.5 text-xs text-muted">{hint}</p>
-      <div className="grid grid-cols-2 gap-2">
-        <FieldSelect
-          value={value.weekday}
-          onChange={(e) => onChange({ ...value, weekday: Number(e.target.value) })}
-          aria-label={`Dia — ${label}`}
-        >
-          {WEEKDAYS.map((d, idx) => (
-            <option key={idx} value={idx}>{d}</option>
-          ))}
-        </FieldSelect>
-        <input
-          type="time"
-          value={value.time}
-          onChange={(e) => onChange({ ...value, time: e.target.value })}
-          aria-label={`Hora — ${label}`}
-          className="field-input"
-        />
-      </div>
     </div>
   );
 }

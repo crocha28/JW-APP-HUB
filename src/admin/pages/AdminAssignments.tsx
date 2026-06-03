@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Spinner } from "@/components/ui";
 import { AdminEmpty, AdminPage, Badge, Panel } from "@/admin/ui";
 import { WeekNavigator } from "@/admin/WeekNavigator";
@@ -17,12 +18,13 @@ import {
 } from "@/lib/weeklyAssignments";
 
 export default function AdminAssignments() {
+  const workspaceRevision = useWorkspaceRevision();
   const { data, loading } = useAsync(
     () =>
       Promise.all([dataService.getMeetings(), dataService.getAssignments()]).then(
         ([meetings, assignments]) => ({ meetings, assignments }),
       ),
-    [],
+    [workspaceRevision],
   );
 
   const weekMap = useMemo(() => {

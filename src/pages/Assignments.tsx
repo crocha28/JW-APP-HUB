@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Icon } from "@/components/Icon";
 import { Chip, EmptyState, PageHeader, Spinner } from "@/components/ui";
 import { capitalize, formatDate } from "@/lib/format";
@@ -14,7 +15,11 @@ const tabs: { id: AssignmentKind; label: string }[] = [
 ];
 
 export default function Assignments() {
-  const { data, loading, setData } = useAsync(() => dataService.getAssignments());
+  const workspaceRevision = useWorkspaceRevision();
+  const { data, loading, setData } = useAsync(
+    () => dataService.getAssignments(),
+    [workspaceRevision],
+  );
   const [active, setActive] = useState<AssignmentKind>("clm");
 
   const filtered = useMemo(

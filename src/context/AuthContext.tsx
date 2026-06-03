@@ -12,7 +12,9 @@ import { roleFromEmail, type UserRole } from "@/lib/roles";
 import {
   createWorkspace as persistWorkspace,
   getWorkspace,
+  updateWorkspaceSchedule as persistScheduleUpdate,
   type CreateWorkspaceInput,
+  type UpdateWorkspaceScheduleInput,
   type Workspace,
 } from "@/lib/congregation";
 import { adminService } from "@/admin/adminService";
@@ -35,6 +37,7 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<void>;
   signInWithCodes: (joinCode: string, personalCode: string) => Promise<void>;
   createWorkspace: (input: CreateWorkspaceInput) => Promise<Workspace>;
+  updateWorkspaceSchedule: (input: UpdateWorkspaceScheduleInput) => Promise<Workspace>;
   signOut: () => Promise<void>;
 }
 
@@ -175,6 +178,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persistSession],
   );
 
+  const updateWorkspaceSchedule = useCallback(async (input: UpdateWorkspaceScheduleInput) => {
+    const ws = persistScheduleUpdate(input);
+    setWorkspace(ws);
+    return ws;
+  }, []);
+
   const signOut = useCallback(async () => {
     if (isSupabaseConfigured && supabase) {
       await supabase.auth.signOut();
@@ -193,9 +202,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signInWithCodes,
       createWorkspace,
+      updateWorkspaceSchedule,
       signOut,
     }),
-    [user, loading, workspace, signIn, signInWithCodes, createWorkspace, signOut],
+    [user, loading, workspace, signIn, signInWithCodes, createWorkspace, updateWorkspaceSchedule, signOut],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

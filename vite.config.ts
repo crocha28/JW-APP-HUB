@@ -2,7 +2,6 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
-
 // https://vitejs.dev/config/
 export default defineConfig({
   resolve: {
@@ -12,6 +11,26 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    {
+      name: "wol-api-dev",
+      configureServer(server) {
+        server.middlewares.use("/api/wol/meetings", async (req, res) => {
+          if (req.method !== "GET") {
+            res.statusCode = 405;
+            res.end(JSON.stringify({ error: "Método não permitido" }));
+            return;
+          }
+          const { handleWolMeetingsRequest } = await import("./server/wolMeetings.mjs");
+          const result = await handleWolMeetingsRequest(req.url ?? "/api/wol/meetings");
+          res.statusCode = result.status;
+          res.setHeader("Content-Type", "application/json");
+          if (result.headers) {
+            for (const [k, v] of Object.entries(result.headers)) res.setHeader(k, v);
+          }
+          res.end(JSON.stringify(result.body));
+        });
+      },
+    },
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.svg", "apple-touch-icon.png"],

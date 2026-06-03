@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { adminService } from "@/admin/adminService";
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Spinner } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { capitalize, formatShort, formatDate } from "@/lib/format";
@@ -10,6 +11,7 @@ import { AdminPage, Badge, Panel, StatCard } from "@/admin/ui";
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const workspaceRevision = useWorkspaceRevision();
   const { data, loading } = useAsync(async () => {
     const [stats, meetings, announcements, events] = await Promise.all([
       adminService.getStats(),
@@ -18,7 +20,7 @@ export default function AdminDashboard() {
       dataService.getEvents(),
     ]);
     return { stats, meetings, announcements, events };
-  });
+  }, [workspaceRevision]);
 
   const weekMeetings = data
     ? filterByWeek(data.meetings, weekStartMonday(new Date().toISOString())).sort(

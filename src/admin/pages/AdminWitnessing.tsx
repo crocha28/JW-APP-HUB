@@ -1,5 +1,6 @@
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Icon } from "@/components/Icon";
 import { Spinner } from "@/components/ui";
 import { AdminPage, AdminEmpty, Panel } from "@/admin/ui";
@@ -7,7 +8,11 @@ import { mergeFieldServiceAssignment } from "@/lib/fieldServiceAssignments";
 import { capitalize, formatDate } from "@/lib/format";
 
 export default function AdminWitnessing() {
-  const { data, loading } = useAsync(() => dataService.getFieldServiceMeetings());
+  const workspaceRevision = useWorkspaceRevision();
+  const { data, loading } = useAsync(
+    () => dataService.getFieldServiceMeetings(),
+    [workspaceRevision],
+  );
   const spots = (data ?? [])
     .filter((m) => m.type === "testemunho_publico")
     .map(mergeFieldServiceAssignment);

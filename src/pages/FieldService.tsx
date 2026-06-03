@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { dataService } from "@/lib/dataService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Icon, type IconName } from "@/components/Icon";
 import { Chip, PageHeader, SectionTitle, Spinner } from "@/components/ui";
 import { mergeFieldServiceAssignment } from "@/lib/fieldServiceAssignments";
@@ -29,6 +30,7 @@ const links: { to: string; label: string; desc: string; icon: IconName }[] = [
 ];
 
 export default function FieldService() {
+  const workspaceRevision = useWorkspaceRevision();
   const { data, loading } = useAsync(async () => {
     const [meetings, reports, user] = await Promise.all([
       dataService.getFieldServiceMeetings(),
@@ -36,7 +38,7 @@ export default function FieldService() {
       dataService.getCurrentUser(),
     ]);
     return { meetings, reports, user };
-  });
+  }, [workspaceRevision]);
 
   const month = currentMonthKey();
   const myReport = data?.reports.find(

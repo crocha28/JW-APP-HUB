@@ -24,8 +24,8 @@ const WEEKEND_THEMES = [
 ];
 const CHAIRMEN = ["João Pereira", "Rui Costa", "Pedro Lima", "Tiago Nunes"];
 const SPEAKERS = ["Miguel Sousa", "André Lopes", "Carlos Henriques", "Paulo Reis"];
-/** Próximas reuniões (3 semanas) com os dias/horas configurados. */
-export function generateMeetings(ws: Workspace, weeks = 3): Meeting[] {
+/** Próximas reuniões (~4 meses por defeito) com os dias/horas configurados. */
+export function generateMeetings(ws: Workspace, weeks = 18): Meeting[] {
   const out: Meeting[] = [];
   for (let i = 0; i < weeks; i++) {
     out.push({

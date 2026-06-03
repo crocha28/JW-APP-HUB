@@ -2,10 +2,13 @@ import { useMemo, useState } from "react";
 import { dataService } from "@/lib/dataService";
 import { adminService } from "@/admin/adminService";
 import { useAsync } from "@/hooks/useAsync";
+import { useWorkspaceRevision } from "@/hooks/useWorkspaceRevision";
 import { Spinner } from "@/components/ui";
 import { AdminEmpty, AdminPage, Badge, Panel } from "@/admin/ui";
+import { WeekNavigator } from "@/admin/WeekNavigator";
 import { MaterialSourceField, PersonSelect } from "@/admin/fields";
 import { getWorkspace } from "@/lib/congregation";
+import { addWeeks, filterByWeek, weekStartMonday } from "@/lib/weeklyAssignments";
 import {
   getFieldServiceAssignment,
   setFieldServiceAssignment,
@@ -16,21 +19,26 @@ import type { FieldServiceMeeting } from "@/lib/types";
 
 export default function AdminFieldService() {
   const workspace = getWorkspace();
-  const { data: meetings, loading } = useAsync(() => dataService.getFieldServiceMeetings());
+  const workspaceRevision = useWorkspaceRevision();
+  const { data: meetings, loading } = useAsync(
+    () => dataService.getFieldServiceMeetings(),
+    [workspaceRevision],
+  );
   const { data: publishers, loading: loadingPublishers } = useAsync(() =>
     adminService.getPublishers(),
   );
   const [, refresh] = useState(0);
+  const [cursor, setCursor] = useState(() => weekStartMonday(new Date().toISOString()));
 
   const names = useMemo(
     () => (publishers ?? []).map((p) => p.name).sort((a, b) => a.localeCompare(b, "pt")),
     [publishers],
   );
 
-  const groups = useMemo(
-    () => groupFieldServiceMeetings(meetings ?? [], workspace?.outings ?? []),
-    [meetings, workspace?.outings],
-  );
+  const groups = useMemo(() => {
+    const inWeek = filterByWeek(meetings ?? [], cursor);
+    return groupFieldServiceMeetings(inWeek, workspace?.outings ?? []);
+  }, [meetings, workspace?.outings, cursor]);
 
   return (
     <AdminPage
@@ -55,7 +63,13 @@ export default function AdminFieldService() {
           <AdminEmpty icon="service" text="Nenhuma saída agendada." />
         </Panel>
       ) : (
-        <div className="space-y-8">
+        <>
+          <WeekNavigator
+            start={cursor}
+            onPrev={() => setCursor((c) => addWeeks(c, -1))}
+            onNext={() => setCursor((c) => addWeeks(c, 1))}
+          />
+          <div className="mt-6 space-y-8">
           {groups.map((group) => (
             <section key={group.key}>
               <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -66,7 +80,7 @@ export default function AdminFieldService() {
               </div>
               <Panel className="overflow-hidden">
                 {group.meetings.length === 0 ? (
-                  <AdminEmpty icon="calendar" text="Sem ocorrências nas próximas semanas." />
+                  <AdminEmpty icon="calendar" text="Sem saídas nesta semana." />
                 ) : (
                   <ul className="divide-y divide-border">
                     {group.meetings.map((m) => (
@@ -83,7 +97,8 @@ export default function AdminFieldService() {
               </Panel>
             </section>
           ))}
-        </div>
+          </div>
+        </>
       )}
       <p className="mt-6 text-xs text-muted">
         Os horários e locais vêm das saídas configuradas no início. As designações são guardadas

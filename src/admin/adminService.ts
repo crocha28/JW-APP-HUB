@@ -1,6 +1,12 @@
 import * as mock from "@/lib/mockData";
 import { genPersonalCode, getWorkspace } from "@/lib/congregation";
 import { generateMeetings } from "@/lib/schedule";
+import {
+  fileToDataUrl,
+  loadDiscourses,
+  saveDiscourses,
+} from "@/lib/discoursesStorage";
+import { loadTerritories } from "@/lib/territoriesStorage";
 import type {
   AdminDocument,
   AdminPublisher,
@@ -9,6 +15,7 @@ import type {
   Congregation,
   DashboardStats,
   Delegate,
+  PublicDiscourse,
 } from "./adminTypes";
 
 const uid = () => Math.random().toString(36).slice(2, 10);
@@ -205,7 +212,9 @@ export const adminService = {
       unassignedParts: 2,
       upcomingDuties: mock.duties.length,
       upcomingEvents: mock.events.length,
-      openTerritories: mock.territories.filter((t) => t.status !== "concluido").length,
+      openTerritories: loadTerritories().filter(
+        (t) => t.status === "ativo" || t.status === "por_devolver",
+      ).length,
       pendingLiterature: mock.literature.filter((l) => l.status === "pedido").length,
       reportsThisMonth: mock.reports.length,
     };
@@ -276,6 +285,116 @@ export const adminService = {
   getDocuments: async (): Promise<AdminDocument[]> => {
     await delay();
     return [...documents];
+  },
+
+  getDiscourses: async (): Promise<PublicDiscourse[]> => {
+    await delay();
+    return loadDiscourses();
+  },
+
+  addDiscourse: async (
+    data: Omit<PublicDiscourse, "id" | "uploadedAt">,
+    actor: string,
+  ): Promise<PublicDiscourse[]> => {
+    const list = loadDiscourses();
+    if (list.some((d) => d.number === data.number)) {
+      throw new Error(`Já existe um discurso com o número ${data.number}.`);
+    }
+    const entry: PublicDiscourse = {
+      ...data,
+      id: uid(),
+      uploadedAt: data.fileName ? new Date().toISOString() : undefined,
+    };
+    const next = [...list, entry].sort((a, b) => a.number - b.number);
+    saveDiscourses(next);
+    log(actor, "Adicionou discurso", `n.º ${entry.number} — ${entry.title}`);
+    await delay();
+    return next;
+  },
+
+  uploadDiscourseFile: async (
+    id: string,
+    file: File,
+    actor: string,
+  ): Promise<PublicDiscourse[]> => {
+    const list = loadDiscourses();
+    const idx = list.findIndex((d) => d.id === id);
+    if (idx < 0) throw new Error("Discurso não encontrado.");
+
+    const fileData = await fileToDataUrl(file);
+    const updated: PublicDiscourse = {
+      ...list[idx],
+      fileName: file.name,
+      fileSize: file.size,
+      mimeType: file.type || "application/octet-stream",
+      fileData,
+      uploadedAt: new Date().toISOString(),
+    };
+    const next = list.map((d, i) => (i === idx ? updated : d));
+    saveDiscourses(next);
+    log(actor, "Carregou ficheiro de discurso", `n.º ${updated.number}`);
+    await delay(200);
+    return next;
+  },
+
+  createDiscourseFromFile: async (
+    file: File,
+    meta: { number: number; title: string; notes?: string },
+    actor: string,
+  ): Promise<PublicDiscourse[]> => {
+    const fileData = await fileToDataUrl(file);
+    const list = loadDiscourses();
+    if (list.some((d) => d.number === meta.number)) {
+      throw new Error(`Já existe um discurso com o número ${meta.number}.`);
+    }
+    const entry: PublicDiscourse = {
+      id: uid(),
+      number: meta.number,
+      title: meta.title.trim(),
+      notes: meta.notes?.trim() || undefined,
+      fileName: file.name,
+      fileSize: file.size,
+      mimeType: file.type || "application/octet-stream",
+      fileData,
+      uploadedAt: new Date().toISOString(),
+    };
+    const next = [...list, entry].sort((a, b) => a.number - b.number);
+    saveDiscourses(next);
+    log(actor, "Carregou discurso", `n.º ${entry.number} — ${entry.title}`);
+    await delay(200);
+    return next;
+  },
+
+  updateDiscourse: async (
+    id: string,
+    data: Partial<Pick<PublicDiscourse, "number" | "title" | "notes">>,
+    actor: string,
+  ): Promise<PublicDiscourse[]> => {
+    const list = loadDiscourses();
+    const current = list.find((d) => d.id === id);
+    if (!current) throw new Error("Discurso não encontrado.");
+    if (data.number !== undefined && data.number !== current.number) {
+      if (list.some((d) => d.id !== id && d.number === data.number)) {
+        throw new Error(`Já existe um discurso com o número ${data.number}.`);
+      }
+    }
+    const next = list
+      .map((d) => (d.id === id ? { ...d, ...data } : d))
+      .sort((a, b) => a.number - b.number);
+    saveDiscourses(next);
+    log(actor, "Atualizou discurso", `n.º ${current.number}`);
+    await delay();
+    return next;
+  },
+
+  deleteDiscourse: async (id: string, actor: string): Promise<PublicDiscourse[]> => {
+    const list = loadDiscourses();
+    const removed = list.find((d) => d.id === id);
+    const next = list.filter((d) => d.id !== id);
+    saveDiscourses(next);
+    if (removed) log(actor, "Eliminou discurso", `n.º ${removed.number}`);
+    await delay(80);
+    return next;
   },
 
   getDelegates: async (): Promise<Delegate[]> => {
